@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BizReady — License Key Generator (Seller Only)</title>
+<style>
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:#F4F6F7;color:#1A202C;max-width:520px;margin:40px auto;padding:0 20px;}
+  .card{background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:24px;}
+  h1{font-size:20px;margin:0 0 4px 0;}
+  .warn{background:#FFFAF0;border:1px solid #FBD38D;color:#7B341E;padding:10px 14px;border-radius:8px;font-size:13.5px;margin-bottom:18px;}
+  label{display:block;font-size:13px;font-weight:600;color:#4A5568;margin:14px 0 5px 0;}
+  input{width:100%;padding:10px 11px;border:1px solid #E2E8F0;border-radius:8px;font-size:15px;box-sizing:border-box;}
+  button{margin-top:18px;width:100%;padding:12px;border-radius:8px;border:none;background:#0F6B6B;color:#fff;font-weight:700;font-size:15px;cursor:pointer;}
+  #result{margin-top:18px;padding:16px;background:#F4F6F7;border-radius:8px;text-align:center;font-size:22px;font-weight:800;letter-spacing:1px;display:none;}
+  .hint{font-size:12.5px;color:#718096;margin-top:6px;}
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>BizReady License Key Generator</h1>
+    <div class="warn">Seller tool only. Do not send this file to customers — it can generate valid keys for any company name. Keep it private.</div>
+    <label>Customer's company legal name</label>
+    <input id="k-name" placeholder="Exactly as they will type it at activation">
+    <label>Customer's company registration number</label>
+    <input id="k-reg" placeholder="Exactly as they will type it at activation">
+    <button onclick="generate()">Generate license key</button>
+    <div id="result"></div>
+    <div class="hint">Enter the name and registration number exactly as the customer will type them into BizReady's activation screen — spacing and punctuation don't matter (name is uppercased, both are trimmed), but the salt used here must match the salt in the copy of index.html you deliver.</div>
+  </div>
+
+<script>
+// This MUST match the SECRET_SALT constant in the index.html you are delivering to this customer.
+const SECRET_SALT = "SECRET_SALT_CHANGE_ME";
+
+async function sha256Hex(str){
+  const enc = new TextEncoder().encode(str);
+  const buf = await crypto.subtle.digest("SHA-256", enc);
+  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,"0")).join("");
+}
+async function computeLicenseKey(name, reg, salt){
+  const input = (name||"").trim().toUpperCase() + "|" + (reg||"").trim() + "|" + salt;
+  const hex = await sha256Hex(input);
+  const key12 = hex.slice(0,12).toUpperCase();
+  return key12.match(/.{1,4}/g).join("-");
+}
+async function generate(){
+  const name = document.getElementById("k-name").value;
+  const reg = document.getElementById("k-reg").value;
+  const box = document.getElementById("result");
+  if(!name.trim() || !reg.trim()){
+    box.style.display = "block";
+    box.style.color = "#C53030";
+    box.style.fontSize = "14px";
+    box.textContent = "Please enter both the company name and registration number.";
+    return;
+  }
+  const key = await computeLicenseKey(name, reg, SECRET_SALT);
+  box.style.display = "block";
+  box.style.color = "#1A202C";
+  box.style.fontSize = "22px";
+  box.textContent = key;
+}
+</script>
+</body>
+</html>
